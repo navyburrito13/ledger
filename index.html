@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="记账本">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fff6ee">
+<title>记账本</title>
+<style>
+:root{--bg:#fff6ee;--card:#fff;--ink:#2b2522;--sub:#8a7f78;--line:#f0e4da;--pri:#ff7a59;--pri2:#ffe3d8;--green:#2e9e6b;--green2:#e1f5ea;--red:#d9483b;--red2:#fde6e3;--amber:#b8740a;--amber2:#fff1d6;--blue:#3b7ddd;--blue2:#e4eeff;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:16px}
+body{padding-bottom:calc(84px + var(--safe-b))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;padding:12px 14px 0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 10px}
+.top h1{font-size:20px;margin:0}
+.iconbtn{min-width:44px;height:44px;border-radius:22px;background:#fff;border:1px solid var(--line);font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(120,80,50,.06)}
+.muted{color:var(--sub);font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.monthbar{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}
+.monthbar .m{font-size:19px;font-weight:700;min-width:130px;text-align:center}
+.monthbar button{width:44px;height:44px;border-radius:22px;background:#fff;border:1px solid var(--line);font-size:22px}
+.sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.sums .k{font-size:13px;color:var(--sub)}
+.sums .v{font-size:20px;font-weight:700;margin-top:4px;word-break:break-all}
+.inc{color:var(--green)}.exp{color:var(--pri)}
+.debt .big{font-size:28px;font-weight:800;margin:4px 0}
+.sec-title{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 8px}
+.sec-title h2{font-size:17px;margin:0}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.daybox{width:46px;height:46px;border-radius:14px;background:var(--pri2);color:var(--pri);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;flex:none;line-height:1.1}
+.daybox small{font-size:11px;font-weight:500}
+.daybox.fixed{background:var(--blue2);color:var(--blue)}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;font-size:16px;word-break:break-all}
+.amt{font-weight:700;font-size:17px;white-space:nowrap}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;margin-top:4px;margin-right:4px}
+.b-over{background:var(--red2);color:var(--red)}
+.b-soon{background:var(--amber2);color:var(--amber)}
+.b-paid{background:var(--green2);color:var(--green)}
+.b-norm{background:#f3eeea;color:var(--sub)}
+.b-fixed{background:var(--blue2);color:var(--blue)}
+.btn{min-height:44px;padding:0 16px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+.btn.small{min-height:40px;padding:0 14px;font-size:15px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:var(--green)}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #f3c2bc}
+.btn.block{width:100%}
+.btn.light{background:var(--pri2);color:var(--pri)}
+.paid-row{opacity:.7}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px calc(6px + var(--safe-b));z-index:20}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--sub);min-height:52px;justify-content:center}
+.tabbar button.on{color:var(--pri);font-weight:700}
+.tabbar .ic{font-size:22px;line-height:1}
+.tabbar .plus{width:58px;height:58px;border-radius:29px;background:var(--pri);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin-top:-22px;box-shadow:0 4px 10px rgba(255,122,89,.4)}
+.overlay{position:fixed;inset:0;background:rgba(40,30,25,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 14px calc(18px + var(--safe-b))}
+.sheet.full{max-height:100vh;height:100%;border-radius:0}
+.sheet h2{margin:0;font-size:19px}
+.seg{display:flex;background:#f1e7df;border-radius:14px;padding:4px;margin:10px 0}
+.seg button{flex:1;min-height:42px;border-radius:11px;font-weight:600;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--pri);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button.on.inc{color:var(--green)}
+.amountbox{background:#fff;border-radius:16px;padding:10px 16px;text-align:right;font-size:36px;font-weight:800;margin-bottom:10px;min-height:60px}
+.amountbox small{font-size:20px;color:var(--sub);margin-right:4px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.cats button{min-height:52px;border-radius:14px;background:#fff;border:2px solid transparent;font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px}
+.cats button.on{border-color:var(--pri);background:var(--pri2);font-weight:700}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:14px;color:var(--sub);margin:0 0 4px 4px}
+.field input,.field select,.field textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:8px 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:20px;background:#fff;border:1px solid var(--line);font-size:15px}
+.chips button.on{background:var(--pri2);border-color:var(--pri);color:var(--pri);font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.keys button{min-height:54px;border-radius:14px;background:#fff;font-size:24px;font-weight:600;border:1px solid var(--line)}
+.keys .ok{background:var(--pri);color:#fff;grid-row:span 2;font-size:20px}
+.keys .ok2{background:var(--green)}
+.daygroup{margin-bottom:12px}
+.dayhead{display:flex;justify-content:space-between;padding:4px 4px 6px;font-size:14px;color:var(--sub)}
+.catdot{width:40px;height:40px;border-radius:12px;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.catdot.in{background:var(--green2)}
+.progress{height:10px;background:#f1e7df;border-radius:5px;overflow:hidden;margin:8px 0 4px}
+.progress i{display:block;height:100%;background:var(--green);border-radius:5px}
+.bar-row{margin-bottom:12px}
+.bar{height:14px;background:#f1e7df;border-radius:7px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:7px}
+.bar i.sal{background:var(--green)}
+.bar i.over{background:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:14px;line-height:1.6;color:#5d534d}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safe-b));background:rgba(40,30,25,.88);color:#fff;padding:10px 18px;border-radius:20px;z-index:50;font-size:15px;max-width:90%}
+.empty{padding:18px 4px;text-align:center;color:var(--sub)}
+.plist .item{cursor:pointer}
+.warn{background:var(--amber2);color:#7a4d05;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+table.periods{width:100%;border-collapse:collapse;font-size:15px}
+table.periods td,table.periods th{padding:10px 4px;border-top:1px solid var(--line);text-align:left}
+table.periods th{color:var(--sub);font-weight:500;font-size:13px}
+table.periods td.r,table.periods th.r{text-align:right}
+.mini{min-height:36px;padding:0 10px;border-radius:10px;font-size:14px;background:var(--pri2);color:var(--pri);font-weight:600}
+.mini.undo{background:#f3eeea;color:var(--sub)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--sub);margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+textarea.backup{width:100%;height:120px;border-radius:12px;border:1px solid var(--line);padding:8px;font-size:12px}
+.suggest{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--green2);border-radius:14px;padding:10px 12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="modal"></div>
+<div id="toastbox"></div>
+<script>
+(function(){
+"use strict";
+var KEY = "b4life_ledger_v1";
+var SEED_VERSION = 1;
+
+/* ---------- 空白初始数据 ---------- */
+function mkPeriods(startY, startM, day, amounts){
+  var out = [];
+  for (var i=0;i<amounts.length;i++){
+    var y = startY, m = startM + i;
+    while (m > 12){ m -= 12; y++; }
+    var d = Math.min(day, daysInMonth(y,m));
+    out.push({date: y+"-"+pad(m)+"-"+pad(d), amount: amounts[i], paid:false, recId:null});
+  }
+  return out;
+}
+function rep(n, v){ var a=[]; for(var i=0;i<n;i++) a.push(v); return a; }
+function pad(n){ return (n<10?"0":"")+n; }
+function daysInMonth(y,m){ return new Date(y, m, 0).getDate(); }
+
+function seed(){
+  return {
+    v: SEED_VERSION,
+    plans: [],
+    fixed: [],
+    records: [],
+    salary: {amount:0, day:0},
+    cats: {
+      expense: ["餐饮买菜","房租","交通","日用","猫咪","话费","医疗","还款","其他"],
+      income: ["工资","奖金","副业","其他"]
+    },
+    accounts: ["现金","微信","支付宝","银行卡","信用卡"]
+  };
+}
+
+/* ---------- 存储 ---------- */
+var storageOK = true;
+var memoryStore = null;
+function storageWorks(){
+  try { var t="__t"; localStorage.setItem(t,"1"); localStorage.removeItem(t); return true; } catch(e){ return false; }
+}
+storageOK = storageWorks();
+var data = load();
+normalize(data);
+function load(){
+  if (storageOK){
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s){ var d = JSON.parse(s); if (validData(d)) return d; }
+    } catch(e){}
+  }
+  return seed();
+}
+function save(){
+  if (!storageOK){ memoryStore = data; return; }
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){ storageOK = false; memoryStore = data; }
+}
+function normalize(d){
+  (d.plans||[]).forEach(function(p){
+    (p.periods||[]).forEach(function(x){
+      if (typeof x.paidAmount !== "number") x.paidAmount = x.paid ? x.amount : 0;
+      if (!Array.isArray(x.recIds)) x.recIds = x.recId ? [x.recId] : [];
+      x.paid = x.paidAmount > 0 && round2(x.amount - x.paidAmount) <= 0.001;
+    });
+  });
+  (d.fixed||[]).forEach(function(f){
+    f.pays = f.pays || {};
+    if (f.paid) Object.keys(f.paid).forEach(function(m){
+      if (!f.pays[m]) f.pays[m] = {paidAmount: f.amount, recIds: f.paid[m] ? [f.paid[m]] : []};
+    });
+  });
+  return d;
+}
+function validData(d){
+  return d && Array.isArray(d.plans) && Array.isArray(d.records) && Array.isArray(d.fixed);
+}
+
+/* ---------- 工具 ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function money(n){ n = Math.round((Number(n)||0)*100)/100; var neg = n<0; n = Math.abs(n); var s = n.toFixed(2); var parts = s.split("."); parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); var out = parts[1]==="00" ? parts[0] : parts[0]+"."+parts[1]; return (neg?"-":"")+"¥"+out; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function ym(s){ return s.slice(0,7); }
+function monthLabel(m){ var p=m.split("-"); return p[0]+"年"+Number(p[1])+"月"; }
+function addMonth(m, n){ var p=m.split("-"); var y=Number(p[0]), mo=Number(p[1])-1+n; y += Math.floor(mo/12); mo = ((mo%12)+12)%12; return y+"-"+pad(mo+1); }
+function dayOf(s){ return Number(s.slice(8,10)); }
+function weekday(s){ var p=s.split("-"); return "周"+["日","一","二","三","四","五","六"][new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).getDay()]; }
+function diffDays(a,b){ var pa=a.split("-"), pb=b.split("-"); var da=Date.UTC(+pa[0],+pa[1]-1,+pa[2]), db=Date.UTC(+pb[0],+pb[1]-1,+pb[2]); return Math.round((db-da)/86400000); }
+function round2(n){ return Math.round(n*100)/100; }
+var CAT_ICON = {"餐饮买菜":"🥬","房租":"🏠","交通":"🚌","日用":"🧴","猫咪":"🐱","话费":"📱","医疗":"💊","还款":"💳","其他":"📦","工资":"💰","奖金":"🎁","副业":"✨"};
+function icon(c){ return CAT_ICON[c] || "📦"; }
+
+/* ---------- 状态 ---------- */
+var state = { tab:"home", month: ym(todayStr()) < "2027-01" ? "2027-01" : ym(todayStr()), planId:null };
+if (ym(todayStr()) === "2026-12") state.month = "2027-01";
+var modal = null; // {type, ...}
+var toastTimer = null;
+function toast(msg){
+  var b = document.getElementById("toastbox");
+  b.innerHTML = '<div class="toast">'+esc(msg)+'</div>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ b.innerHTML=""; }, 2200);
+}
+
+/* ---------- 计算 ---------- */
+function planById(id){ for (var i=0;i<data.plans.length;i++) if (data.plans[i].id===id) return data.plans[i]; return null; }
+function fixedById(id){ for (var i=0;i<data.fixed.length;i++) if (data.fixed[i].id===id) return data.fixed[i]; return null; }
+function paidOf(x){ return typeof x.paidAmount === "number" ? x.paidAmount : (x.paid ? x.amount : 0); }
+function shortOf(x){ return round2(Math.max(0, x.amount - paidOf(x))); }
+function settled(x){ return shortOf(x) <= 0.001; }
+function fixedPaidOf(f, m){ return f.pays && f.pays[m] ? f.pays[m].paidAmount : 0; }
+function planPaidTotal(p){
+  if (p.kind === "card"){ var c=0; data.records.forEach(function(r){ if (r.planId===p.id && r.cardPay) c += r.amount; }); return round2(c); }
+  var s=0; p.periods.forEach(function(x){ s += paidOf(x); }); return round2(s);
+}
+function allPaidTotal(){ var s=0; data.plans.forEach(function(p){ s += planPaidTotal(p); }); return round2(s); }
+function remainingOf(p){
+  if (p.kind === "card") return round2(p.balance||0);
+  var s=0; p.periods.forEach(function(x){ s += shortOf(x); }); return round2(s);
+}
+function totalDebt(){ var s=0; data.plans.forEach(function(p){ s+=remainingOf(p); }); return round2(s); }
+function debtNoCard(){ var s=0; data.plans.forEach(function(p){ if(p.kind!=="card") s+=remainingOf(p); }); return round2(s); }
+function cardDebt(){ var s=0; data.plans.forEach(function(p){ if(p.kind==="card") s+=remainingOf(p); }); return round2(s); }
+function monthRecords(m){ return data.records.filter(function(r){ return ym(r.date)===m; }); }
+function monthSums(m){
+  var inc=0, exp=0;
+  monthRecords(m).forEach(function(r){ if (r.type==="income") inc+=r.amount; else exp+=r.amount; });
+  return {inc:round2(inc), exp:round2(exp), bal:round2(inc-exp)};
+}
+function dueItems(m){
+  var list = [];
+  data.plans.forEach(function(p){
+    if (p.kind==="card") return;
+    p.periods.forEach(function(x, i){
+      if (ym(x.date)===m) list.push({kind:"plan", plan:p, idx:i, date:x.date, amount:x.amount, paidAmount:paidOf(x), short:shortOf(x), paid:settled(x), name:p.name, total:p.periods.length});
+    });
+  });
+  list.sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; });
+  return list;
+}
+function fixedItems(m){
+  var list=[];
+  data.fixed.forEach(function(f){
+    if (m >= f.start && m <= f.end){
+      var y=+m.slice(0,4), mo=+m.slice(5,7);
+      var d = Math.min(f.day, daysInMonth(y,mo));
+      var fp = fixedPaidOf(f, m);
+      list.push({kind:"fixed", fixed:f, date:m+"-"+pad(d), amount:f.amount, paidAmount:fp, short:round2(Math.max(0,f.amount-fp)), paid: fp > 0 && f.amount - fp <= 0.001, name:f.name});
+    }
+  });
+  return list;
+}
+function statusBadge(it){
+  var word = it.kind==="fixed" ? "已付" : "已还款";
+  var part = (it.paidAmount > 0 && !it.paid) ? '<span class="badge b-soon">已还 '+money(it.paidAmount)+'，还差 '+money(it.short)+'</span>' : '';
+  if (it.paid) return '<span class="badge b-paid">✓ '+word+' '+money(it.paidAmount)+'</span>';
+  var t = todayStr();
+  var dd = diffDays(t, it.date);
+  if (dd < 0) return part + '<span class="badge b-over">' + (it.kind==="fixed" ? "逾期未付 " : "逾期未还 ") + (-dd) + ' 天</span>';
+  if (part) return part;
+  if (dd === 0) return '<span class="badge b-soon">今天要还</span>';
+  if (dd <= 3) return '<span class="badge b-soon">还有 ' + dd + ' 天</span>';
+  return '<span class="badge b-norm">' + Number(it.date.slice(5,7)) + '月' + dayOf(it.date) + '日还</span>';
+}
+
+/* ---------- 操作 ---------- */
+function payTarget(kind, id, idx, month){
+  if (kind==="plan"){
+    var p = planById(id); if(!p || !p.periods[idx]) return null;
+    var per = p.periods[idx];
+    return {name:p.name, label: p.kind==="once" ? "一次性欠款" : "第 "+(idx+1)+" 期", date:per.date, amount:per.amount, paidAmount:paidOf(per), short:shortOf(per), fixed:false};
+  }
+  var f = fixedById(id); if(!f) return null;
+  var y=+month.slice(0,4), mo=+month.slice(5,7);
+  var fp = fixedPaidOf(f, month);
+  return {name:f.name, label: monthLabel(month)+"固定开销", date: month+"-"+pad(Math.min(f.day, daysInMonth(y,mo))), amount:f.amount, paidAmount:fp, short:round2(Math.max(0,f.amount-fp)), fixed:true};
+}
+function openPay(kind, id, idx, month){
+  var info = payTarget(kind, id, idx, month);
+  if (!info || info.short <= 0.001) return;
+  modal = {type:"pay", kind:kind, id:id, idx:idx, month:month, amount:String(info.short), date: info.date};
+  renderModal();
+}
+function confirmPay(){
+  var md = modal;
+  var amt = round2(parseFloat(md.amount));
+  var info = payTarget(md.kind, md.id, md.idx, md.month);
+  if (!info){ modal=null; renderModal(); return; }
+  if (!(amt > 0)){ toast("请填写已还款额"); return; }
+  if (amt - info.short > 0.001){ toast("最多还能填 "+money(info.short)); return; }
+  var dt = md.date || info.date;
+  if (md.kind==="plan"){
+    var p = planById(md.id); var per = p.periods[md.idx];
+    var rec = {id:uid(), type:"expense", amount:amt, category:"还款", date:dt, note:p.name+" "+info.label+(amt < info.short - 0.001 ? "（部分）" : ""), account:"银行卡", planId:p.id, periodIdx:md.idx};
+    data.records.push(rec);
+    per.recIds = per.recIds || []; per.recIds.push(rec.id);
+    per.paidAmount = round2(paidOf(per) + amt);
+    per.paid = settled(per);
+    var left = shortOf(per);
+    toast(left > 0.001 ? "已记下 "+money(amt)+"，这期还差 "+money(left) : "已记下："+p.name+" 已还款 "+money(per.paidAmount));
+  } else {
+    var f = fixedById(md.id);
+    var r2 = {id:uid(), type:"expense", amount:amt, category:f.category, date:dt, note:f.name, account:"银行卡", fixedId:f.id, fixedMonth:md.month};
+    data.records.push(r2);
+    f.pays = f.pays || {};
+    var cur = f.pays[md.month] || {paidAmount:0, recIds:[]};
+    cur.recIds.push(r2.id); cur.paidAmount = round2(cur.paidAmount + amt);
+    f.pays[md.month] = cur;
+    toast("已记下："+f.name+" "+money(amt));
+  }
+  modal = null; save(); render();
+}
+function undoPaid(kind, id, idx, month){
+  if (kind==="plan"){
+    var p = planById(id); if(!p) return;
+    var per = p.periods[idx]; if(!per) return;
+    var ids = per.recIds || (per.recId ? [per.recId] : []);
+    data.records = data.records.filter(function(r){ return ids.indexOf(r.id) < 0; });
+    per.paid = false; per.recId = null; per.recIds = []; per.paidAmount = 0;
+  } else {
+    var f = fixedById(id); if(!f) return;
+    var m = month || state.month;
+    var ids2 = f.pays && f.pays[m] ? f.pays[m].recIds : [];
+    data.records = data.records.filter(function(r){ return ids2.indexOf(r.id) < 0; });
+    if (f.pays) delete f.pays[m];
+    if (f.paid) delete f.paid[m];
+  }
+  save(); toast("已撤销，变回未还"); render();
+}
+function unlinkRecord(r){
+  if (r.planId != null && r.periodIdx != null){
+    var p = planById(r.planId);
+    if (p && p.kind!=="card" && p.periods[r.periodIdx]){
+      var per = p.periods[r.periodIdx];
+      var ids = per.recIds || [];
+      if (ids.indexOf(r.id) >= 0){
+        per.recIds = ids.filter(function(x){ return x !== r.id; });
+        per.paidAmount = round2(Math.max(0, paidOf(per) - r.amount));
+        per.paid = settled(per) && per.paidAmount > 0;
+        if (per.recId === r.id) per.recId = null;
+      }
+    }
+    if (p && p.kind==="card" && r.cardPay){ p.balance = round2((p.balance||0) + r.amount); }
+  }
+  if (r.fixedId){
+    var f = fixedById(r.fixedId);
+    if (f && f.pays && f.pays[r.fixedMonth] && f.pays[r.fixedMonth].recIds.indexOf(r.id) >= 0){
+      var fp = f.pays[r.fixedMonth];
+      fp.recIds = fp.recIds.filter(function(x){ return x !== r.id; });
+      fp.paidAmount = round2(Math.max(0, fp.paidAmount - r.amount));
+      if (!fp.recIds.length) delete f.pays[r.fixedMonth];
+    }
+    if (f && f.paid && f.paid[r.fixedMonth] === r.id) delete f.paid[r.fixedMonth];
+  }
+}
+function deleteRecord(id){
+  var r = null; data.records.forEach(function(x){ if(x.id===id) r=x; });
+  if (!r) return;
+  unlinkRecord(r);
+  data.records = data.records.filter(function(x){ return x.id !== id; });
+  save(); toast("已删除这笔");
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  var app = document.getElementById("app");
+  var h = "";
+  if (state.tab==="home") h = viewHome();
+  else if (state.tab==="bills") h = viewBills();
+  else if (state.tab==="plans") h = state.planId ? viewPlanDetail() : viewPlans();
+  else if (state.tab==="stats") h = viewStats();
+  else if (state.tab==="settings") h = viewSettings();
+  app.innerHTML = h;
+  renderTabs();
+  renderModal();
+}
+function renderTabs(){
+  var tabs = [["home","🏠","首页"],["bills","📒","账单"],["add","＋","记一笔"],["plans","📅","分期"],["stats","📊","统计"]];
+  document.getElementById("tabbar").innerHTML = tabs.map(function(t){
+    if (t[0]==="add") return '<button data-act="tab" data-tab="add"><span class="plus">＋</span><span>记一笔</span></button>';
+    return '<button data-act="tab" data-tab="'+t[0]+'" class="'+(state.tab===t[0]?"on":"")+'"><span class="ic">'+t[1]+'</span><span>'+t[2]+'</span></button>';
+  }).join("");
+}
+function topBar(title, right){
+  return '<div class="top"><h1>'+title+'</h1>'+(right||'<button class="iconbtn" data-act="tab" data-tab="settings" aria-label="设置">⚙️</button>')+'</div>';
+}
+function monthBar(){
+  return '<div class="monthbar"><button data-act="month" data-d="-1" aria-label="上个月">‹</button><div class="m">'+monthLabel(state.month)+'</div><button data-act="month" data-d="1" aria-label="下个月">›</button></div>';
+}
+function storageWarn(){
+  return storageOK ? "" : '<div class="warn">这台手机现在不能保存数据（可能开了无痕模式）。关掉页面后记的账会不见，请在“设置”里先导出备份。</div>';
+}
+
+function dueRow(it){
+  var isFixed = it.kind==="fixed";
+  var idAttr = isFixed ? 'data-kind="fixed" data-id="'+it.fixed.id+'"' : 'data-kind="plan" data-id="'+it.plan.id+'" data-idx="'+it.idx+'"';
+  var sub = isFixed ? '<span class="badge b-fixed">每月固定开销</span>' : (it.plan.kind==="once" ? '<span class="badge b-norm">一次性</span>' : '<span class="badge b-norm">第 '+(it.idx+1)+'/'+it.total+' 期</span>');
+  var mAttr = isFixed ? ' data-month="'+ym(it.date)+'"' : '';
+  var right = '<div style="display:flex;flex-direction:column;gap:6px;align-items:stretch">';
+  if (!it.paid) right += '<button class="btn small" data-act="paid" '+idAttr+mAttr+'>'+(isFixed?"已支付":"已还款")+'</button>';
+  if (it.paidAmount > 0) right += '<button class="btn small ghost" data-act="undo" '+idAttr+mAttr+'>撤销</button>';
+  right += '</div>';
+  return '<div class="item'+(it.paid?" paid-row":"")+'"><div class="daybox'+(isFixed?" fixed":"")+'">'+dayOf(it.date)+'<small>日</small></div>'+
+    '<div class="grow"><div class="name">'+esc(it.name)+'</div><div>'+sub+statusBadge(it)+'</div></div>'+
+    '<div class="amt">'+money(it.amount)+'</div>'+right+'</div>';
+}
+
+function viewHome(){
+  var m = state.month;
+  var s = monthSums(m);
+  var due = dueItems(m);
+  var fx = fixedItems(m);
+  var unpaid = due.filter(function(x){return !x.paid;});
+  var unpaidSum = round2(unpaid.reduce(function(a,x){return a+x.short;},0));
+  var dueSum = round2(due.reduce(function(a,x){return a+x.amount;},0));
+  var fxUnpaid = round2(fx.filter(function(x){return !x.paid;}).reduce(function(a,x){return a+x.amount;},0));
+  var hasSalary = monthRecords(m).some(function(r){ return r.type==="income" && r.category==="工资"; });
+  var h = topBar("记账本");
+  h += storageWarn();
+  h += monthBar();
+  h += '<div class="card"><div class="sums"><div><div class="k">收入</div><div class="v inc">'+money(s.inc)+'</div></div><div><div class="k">支出</div><div class="v exp">'+money(s.exp)+'</div></div><div><div class="k">结余</div><div class="v">'+money(s.bal)+'</div></div></div>';
+  if (!hasSalary) h += '<div class="suggest"><div><div style="font-weight:600">这个月工资到了吗？</div><div class="muted">工资大约 '+money(data.salary.amount)+'，到账后再点</div></div><button class="btn small green" data-act="salary">记工资</button></div>';
+  h += '</div>';
+  h += '<div class="card debt"><div class="muted">还欠的钱（分期）</div><div class="big">'+money(debtNoCard())+'</div><div class="muted">另外信用卡 '+money(cardDebt())+'，打算最后再还。两样加起来 '+money(totalDebt())+'。</div><div class="muted" style="margin-top:6px">已还款额合计：'+money(allPaidTotal())+'</div></div>';
+  h += '<div class="sec-title"><h2>本月待还</h2><span class="muted">还没还 '+unpaid.length+' 笔，共 '+money(unpaidSum)+'</span></div>';
+  h += '<div class="card">';
+  if (!due.length) h += '<div class="empty">这个月没有要还的分期 🎉</div>';
+  else h += due.map(dueRow).join("");
+  h += '<div class="row" style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px"><span class="muted">本月分期合计（含已还）</span><b>'+money(dueSum)+'</b></div></div>';
+  if (fx.length){
+    h += '<div class="sec-title"><h2>本月固定开销</h2><span class="muted">不算欠款</span></div><div class="card">'+fx.map(dueRow).join("")+'</div>';
+  }
+  h += '<p class="note" style="text-align:center">还了一笔，就点它右边的“已还款”，再确认金额。日期到了也不会自动算已还，只有你点了才算。点错了可以点“撤销”。</p>';
+  return h;
+}
+
+function viewBills(){
+  var m = state.month;
+  var s = monthSums(m);
+  var recs = monthRecords(m).slice().sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
+  var groups = {}; var order=[];
+  recs.forEach(function(r){ if(!groups[r.date]){ groups[r.date]=[]; order.push(r.date);} groups[r.date].push(r); });
+  var h = topBar("账单");
+  h += monthBar();
+  h += '<div class="card"><div class="sums"><div><div class="k">收入</div><div class="v inc">'+money(s.inc)+'</div></div><div><div class="k">支出</div><div class="v exp">'+money(s.exp)+'</div></div><div><div class="k">结余</div><div class="v">'+money(s.bal)+'</div></div></div></div>';
+  if (!order.length) h += '<div class="card empty">这个月还没有记账。<br>点下面中间的“＋ 记一笔”开始记。</div>';
+  order.forEach(function(d){
+    var g = groups[d]; var di=0, de=0;
+    g.forEach(function(r){ if(r.type==="income") di+=r.amount; else de+=r.amount; });
+    h += '<div class="daygroup"><div class="dayhead"><span>'+Number(d.slice(5,7))+'月'+dayOf(d)+'日 '+weekday(d)+'</span><span>'+(de?'支出 '+money(de):'')+(di?'　收入 '+money(di):'')+'</span></div><div class="card" style="padding:4px 14px">';
+    g.forEach(function(r){
+      h += '<div class="item" data-act="editrec" data-id="'+r.id+'" style="cursor:pointer"><div class="catdot'+(r.type==="income"?" in":"")+'">'+icon(r.category)+'</div><div class="grow"><div class="name">'+esc(r.category)+'</div><div class="muted">'+esc(r.account||"")+(r.note?' · '+esc(r.note):'')+'</div></div><div class="amt '+(r.type==="income"?"inc":"")+'">'+(r.type==="income"?"+":"-")+money(r.amount)+'</div></div>';
+    });
+    h += '</div></div>';
+  });
+  if (order.length) h += '<p class="note" style="text-align:center">点一笔账，可以修改或删除。</p>';
+  return h;
+}
+
+function planCard(p){
+  var h = '<div class="item" data-act="openplan" data-id="'+p.id+'">';
+  if (p.kind==="card"){
+    h += '<div class="grow"><div class="name">'+esc(p.name)+' <span class="badge b-norm">暂不分期</span></div><div class="muted">'+esc(p.note||"没有固定还款日期")+'</div><div class="muted">已还款额合计 '+money(planPaidTotal(p))+'</div></div><div style="text-align:right"><div class="amt">'+money(p.balance)+'</div><div class="muted">还欠</div></div>';
+  } else {
+    var n = p.periods.length, paidN = p.periods.filter(function(x){return x.paid;}).length;
+    var amounts = p.periods.map(function(x){return x.amount;});
+    var uniq = amounts.filter(function(v,i){return amounts.indexOf(v)===i;});
+    var per = uniq.length===1 ? money(uniq[0]) : null;
+    var day = n ? dayOf(p.periods[0].date) : "";
+    var end = n ? p.periods[n-1].date : "";
+    var pct = n ? Math.round(paidN/n*100) : 0;
+    h += '<div class="grow"><div class="name">'+esc(p.name)+(p.kind==="once"?' <span class="badge b-norm">一次性</span>':'')+'</div>'+
+      '<div class="muted">'+(p.kind==="once" ? "到期日 "+esc(n?p.periods[0].date:"") : (per ? "每期 "+per : "每期金额不一样")+" · 每月 "+day+" 号还")+'</div>'+
+      '<div class="progress"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="muted">已还清 '+paidN+' / '+n+' 期'+(end && p.kind!=="once" ? ' · '+monthLabel(ym(end))+'还完' : '')+'</div><div class="muted">已还款额合计 '+money(planPaidTotal(p))+'</div></div>'+
+      '<div style="text-align:right"><div class="amt">'+money(remainingOf(p))+'</div><div class="muted">剩余</div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+function viewPlans(){
+  var h = topBar("分期");
+  var debts = data.plans.filter(function(p){return p.kind!=="card";});
+  var cards = data.plans.filter(function(p){return p.kind==="card";});
+  var active = debts.filter(function(p){return remainingOf(p)>0;});
+  var done = debts.filter(function(p){return remainingOf(p)<=0;});
+  h += '<div class="card debt"><div class="muted">分期还欠（不含信用卡）</div><div class="big">'+money(debtNoCard())+'</div><div class="muted">还有 '+active.length+' 笔没还完</div><div class="muted" style="margin-top:6px">已还款额合计：'+money(allPaidTotal())+'</div></div>';
+  h += '<button class="btn block" data-act="newplan" style="margin-bottom:12px">＋ 添加一笔分期或欠款</button>';
+  h += '<div class="card plist" style="padding:4px 14px">'+(active.length?active.map(planCard).join(""):'<div class="empty">没有未还完的分期</div>')+'</div>';
+  if (cards.length){
+    h += '<div class="sec-title"><h2>信用卡（最后再还）</h2></div><div class="card plist" style="padding:4px 14px">'+cards.map(planCard).join("")+'</div>';
+  }
+  if (done.length){
+    h += '<div class="sec-title"><h2>已经还完的</h2></div><div class="card plist" style="padding:4px 14px">'+done.map(planCard).join("")+'</div>';
+  }
+  h += '<div class="sec-title"><h2>每月固定开销</h2><span class="muted">不算欠款</span></div><div class="card">';
+  data.fixed.forEach(function(f){
+    h += '<div class="item"><div class="daybox fixed">'+f.day+'<small>号</small></div><div class="grow"><div class="name">'+esc(f.name)+'</div><div class="muted">每月 '+f.day+' 号 · '+monthLabel(f.start)+' 到 '+monthLabel(f.end)+'</div></div><div class="amt">'+money(f.amount)+'</div><button class="mini undo" data-act="editfixed" data-id="'+f.id+'">修改</button></div>';
+  });
+  h += '</div>';
+  h += '<p class="note" style="text-align:center">点一笔分期，可以看到每一期。</p>';
+  return h;
+}
+function viewPlanDetail(){
+  var p = planById(state.planId);
+  if (!p){ state.planId=null; return viewPlans(); }
+  var h = '<div class="top"><button class="iconbtn" data-act="backplans" aria-label="返回">‹</button><h1>'+esc(p.name)+'</h1><button class="iconbtn" data-act="editplan" data-id="'+p.id+'" aria-label="修改">✏️</button></div>';
+  if (p.kind==="card"){
+    h += '<div class="card debt"><div class="muted">信用卡还欠</div><div class="big">'+money(p.balance)+'</div><div class="muted">'+esc(p.note||"")+'</div><div class="muted">已还款额合计 '+money(planPaidTotal(p))+'</div></div>';
+    h += '<button class="btn block" data-act="cardpay" data-id="'+p.id+'" style="margin-bottom:12px">记一次信用卡还款</button>';
+    var pays = data.records.filter(function(r){ return r.planId===p.id && r.cardPay; });
+    h += '<div class="card">';
+    if (!pays.length) h += '<div class="empty">还没有还款记录</div>';
+    pays.forEach(function(r){ h += '<div class="item"><div class="grow"><div class="name">还款</div><div class="muted">'+esc(r.date)+'</div></div><div class="amt">'+money(r.amount)+'</div></div>'; });
+    h += '</div>';
+  } else {
+    var n=p.periods.length, paidN=p.periods.filter(function(x){return x.paid;}).length;
+    var total = round2(p.periods.reduce(function(a,x){return a+x.amount;},0));
+    h += '<div class="card"><div class="row"><div><div class="muted">剩余要还</div><div class="big" style="font-size:26px;font-weight:800">'+money(remainingOf(p))+'</div></div><div style="text-align:right"><div class="muted">总共 '+money(total)+'</div><div class="muted">已还清 '+paidN+' / '+n+' 期</div><div class="muted">已还款额合计 '+money(planPaidTotal(p))+'</div></div></div><div class="progress"><i style="width:'+(n?Math.round(paidN/n*100):0)+'%"></i></div>'+(p.note?'<div class="muted">'+esc(p.note)+'</div>':'')+'</div>';
+    h += '<div class="card" style="padding:6px 12px"><table class="periods"><tr><th>期数</th><th>还款日</th><th class="r">金额</th><th class="r">状态</th></tr>';
+    p.periods.forEach(function(x,i){
+      var full = settled(x), pa = paidOf(x);
+      var btn = '<div style="display:flex;gap:6px;justify-content:flex-end">';
+      if (!full) btn += '<button class="mini" data-act="paid" data-kind="plan" data-id="'+p.id+'" data-idx="'+i+'">已还款</button>';
+      if (pa > 0) btn += '<button class="mini undo" data-act="undo" data-kind="plan" data-id="'+p.id+'" data-idx="'+i+'">撤销</button>';
+      btn += '</div>';
+      var st = full ? ' <span class="badge b-paid">已还款</span>' : (pa > 0 ? ' <span class="badge b-soon">已还 '+money(pa)+'，还差 '+money(shortOf(x))+'</span>' : '');
+      if (!full && diffDays(todayStr(), x.date) < 0) st += ' <span class="badge b-over">逾期未还</span>';
+      h += '<tr'+(full?' class="paid-row"':'')+'><td>第 '+(i+1)+' 期</td><td>'+esc(x.date)+st+'</td><td class="r">'+money(x.amount)+'<div class="muted">已还 '+money(pa)+'</div></td><td class="r">'+btn+'</td></tr>';
+    });
+    h += '</table></div>';
+  }
+  h += '<button class="btn danger block" data-act="delplan" data-id="'+p.id+'">删除这笔</button>';
+  return h;
+}
+
+function viewStats(){
+  var m = state.month;
+  var recs = monthRecords(m).filter(function(r){return r.type==="expense";});
+  var byCat = {};
+  recs.forEach(function(r){ byCat[r.category]=(byCat[r.category]||0)+r.amount; });
+  var cats = Object.keys(byCat).map(function(k){return [k, round2(byCat[k])];}).sort(function(a,b){return b[1]-a[1];});
+  var total = round2(cats.reduce(function(a,c){return a+c[1];},0));
+  var max = cats.length ? cats[0][1] : 1;
+  var h = topBar("统计");
+  h += monthBar();
+  h += '<div class="sec-title"><h2>'+monthLabel(m)+' 花在哪里</h2><span class="muted">共 '+money(total)+'</span></div><div class="card">';
+  if (!cats.length) h += '<div class="empty">这个月还没有支出记录</div>';
+  cats.forEach(function(c){
+    var pct = total ? Math.round(c[1]/total*100) : 0;
+    h += '<div class="bar-row"><div class="row"><span>'+icon(c[0])+' '+esc(c[0])+'</span><span><b>'+money(c[1])+'</b> <span class="muted">'+pct+'%</span></span></div><div class="bar"><i style="width:'+Math.max(3, Math.round(c[1]/max*100))+'%"></i></div></div>';
+  });
+  h += '</div>';
+  var incBy = {};
+  monthRecords(m).filter(function(r){return r.type==="income";}).forEach(function(r){ incBy[r.category]=(incBy[r.category]||0)+r.amount; });
+  var ik = Object.keys(incBy);
+  if (ik.length){
+    h += '<div class="sec-title"><h2>'+monthLabel(m)+' 收入</h2></div><div class="card">';
+    ik.forEach(function(k){ h += '<div class="row" style="padding:6px 0"><span>'+icon(k)+' '+esc(k)+'</span><b class="inc">'+money(incBy[k])+'</b></div>'; });
+    h += '</div>';
+  }
+  // 12 months forward
+  var start = m;
+  var rows = [];
+  for (var i=0;i<12;i++){
+    var mm = addMonth(start, i);
+    var dsum = 0, fsum = 0;
+    dueItems(mm).forEach(function(x){ dsum += x.short; });
+    fixedItems(mm).forEach(function(x){ fsum += x.amount; });
+    rows.push({m:mm, debt:round2(dsum), fixed:round2(fsum)});
+  }
+  var sal = data.salary.amount || 0;
+  var mx = sal;
+  rows.forEach(function(r){ mx = Math.max(mx, r.debt + r.fixed); });
+  h += '<div class="sec-title"><h2>往后 12 个月每月还要还</h2><span class="muted">已还的不算</span></div>';
+  h += '<div class="card"><div class="legend"><span><i style="background:var(--pri)"></i>分期要还</span><span><i style="background:var(--blue)"></i>房租伙食</span><span><i style="background:var(--green)"></i>工资 '+money(sal)+'</span></div>';
+  rows.forEach(function(r){
+    var all = r.debt + r.fixed;
+    var over = all > sal;
+    h += '<div class="bar-row"><div class="row"><span>'+monthLabel(r.m)+'</span><span><b'+(over?' style="color:var(--red)"':'')+'>'+money(r.debt)+'</b> <span class="muted">+开销 '+money(r.fixed)+'</span></span></div>'+
+      '<div class="bar" style="display:flex"><i style="width:'+(r.debt/mx*100)+'%;border-radius:0"></i><i style="width:'+(r.fixed/mx*100)+'%;background:var(--blue);border-radius:0"></i></div>'+
+      '<div class="muted" style="margin-top:2px">分期加开销 '+money(all)+(over?'，比工资多 '+money(all-sal):'，比工资少 '+money(sal-all))+'</div></div>';
+  });
+  h += '<p class="note">红色数字表示那个月分期加房租伙食比工资多。信用卡 '+money(cardDebt())+' 没有算在里面，打算最后再还。</p></div>';
+  return h;
+}
+
+function viewSettings(){
+  var h = '<div class="top"><button class="iconbtn" data-act="tab" data-tab="home" aria-label="返回">‹</button><h1>设置</h1><span style="width:44px"></span></div>';
+  h += storageWarn();
+  h += '<div class="card"><div class="name" style="margin-bottom:6px">备份</div><p class="note">数据只存在这台手机，换手机前先备份。备份会存成一个文件，或者复制一段文字。</p>'+
+    '<button class="btn block" data-act="export" style="margin-bottom:8px">导出备份文件</button>'+
+    '<button class="btn ghost block" data-act="exporttext">显示备份文字（用来复制）</button><div id="exportarea"></div></div>';
+  h += '<div class="card"><div class="name" style="margin-bottom:6px">粘贴备份恢复</div><p class="note">第 1 步：复制备份文字。<br>第 2 步：长按下面的大框，点“粘贴”。<br>第 3 步：点“粘贴备份恢复”，再点“恢复”。<br>恢复后，现在的记录会被备份里的内容替换。</p>'+
+    '<textarea class="backup" id="importtext" style="height:180px;font-size:14px" placeholder="在这里长按，点“粘贴”"></textarea>'+
+    '<button class="btn block" data-act="importtext" style="margin-top:10px;min-height:52px;font-size:18px">粘贴备份恢复</button>'+
+    '<label class="btn ghost block" style="margin-top:10px">或者选择备份文件<input type="file" id="importfile" accept=".json,.txt,application/json,text/plain" style="display:none"></label></div>';
+  h += '<div class="card"><div class="name" style="margin-bottom:6px">工资</div><div class="field"><label>每月工资大约（元）</label><input id="salaryamt" type="number" inputmode="decimal" value="'+esc(data.salary.amount)+'"></div><button class="btn ghost block" data-act="savesalary">保存工资</button></div>';
+  h += '<div class="card"><div class="name" style="margin-bottom:6px">重新开始</div><p class="note">清空所有记账和分期，回到空白的样子。</p><button class="btn danger block" data-act="reset">清空并恢复初始</button></div>';
+  h += '<div class="card"><div class="name" style="margin-bottom:6px">安全提醒</div><p class="note">这个记账本不联网、不用登录。不要把私钥或助记词告诉任何人，不要碰合约杠杆，不要跟陌生人的带单。</p></div>';
+  h += '<div class="card note">记账 '+data.records.length+' 笔 · 分期和欠款 '+data.plans.length+' 笔</div>';
+  return h;
+}
+
+/* ---------- 弹窗 ---------- */
+function renderModal(){
+  var box = document.getElementById("modal");
+  if (!modal){ box.innerHTML=""; return; }
+  var h = '<div class="overlay" data-act="closemodal"><div class="sheet'+(modal.type==="entry"?" full":"")+'" data-stop="1">';
+  if (modal.type==="entry") h += entrySheet();
+  else if (modal.type==="plan") h += planSheet();
+  else if (modal.type==="fixed") h += fixedSheet();
+  else if (modal.type==="cardpay") h += cardPaySheet();
+  else if (modal.type==="pay") h += paySheet();
+  else if (modal.type==="confirm") h += '<h2>'+esc(modal.title)+'</h2><p class="note">'+esc(modal.text)+'</p><div class="two"><button class="btn ghost" data-act="closemodal">取消</button><button class="btn" data-act="confirmok">'+esc(modal.ok||"确定")+'</button></div>';
+  h += '</div></div>';
+  box.innerHTML = h;
+}
+function entrySheet(){
+  var e = modal.e;
+  var cats = data.cats[e.type] || [];
+  var h = '<div class="row"><h2>'+(e.id?"修改这一笔":"记一笔")+'</h2><button class="iconbtn" data-act="closemodal" aria-label="关闭">✕</button></div>';
+  h += '<div class="seg"><button data-act="etype" data-t="expense" class="'+(e.type==="expense"?"on":"")+'">支出</button><button data-act="etype" data-t="income" class="inc '+(e.type==="income"?"on":"")+'">收入</button></div>';
+  h += '<div class="amountbox"><small>¥</small><span id="amtshow">'+esc(e.amtStr||"0")+'</span></div>';
+  h += '<div class="cats">'+cats.map(function(c){ return '<button data-act="ecat" data-c="'+esc(c)+'" class="'+(e.category===c?"on":"")+'">'+icon(c)+' '+esc(c)+'</button>'; }).join("")+'</div>';
+  h += '<div class="two"><div class="field"><label>日期</label><input type="date" id="edate" value="'+esc(e.date)+'"></div><div class="field"><label>备注（可不填）</label><input type="text" id="enote" maxlength="40" value="'+esc(e.note||"")+'" placeholder="比如：买菜"></div></div>';
+  h += '<div class="field"><label>'+(e.type==="income"?"钱进了哪里":"用什么付的")+'</label><div class="chips">'+data.accounts.map(function(a){ return '<button data-act="eacct" data-a="'+esc(a)+'" class="'+(e.account===a?"on":"")+'">'+esc(a)+'</button>'; }).join("")+'</div></div>';
+  var keys = ["7","8","9","⌫","4","5","6","ok","1","2","3","0",".","00"];
+  h += '<div class="keys">';
+  // layout: 4 columns, ok spans 2 rows on right
+  h += '<button data-act="key" data-k="7">7</button><button data-act="key" data-k="8">8</button><button data-act="key" data-k="9">9</button><button data-act="key" data-k="del">⌫</button>';
+  h += '<button data-act="key" data-k="4">4</button><button data-act="key" data-k="5">5</button><button data-act="key" data-k="6">6</button><button class="ok'+(e.type==="income"?" ok2":"")+'" data-act="esave" style="grid-row:span 3">保存</button>';
+  h += '<button data-act="key" data-k="1">1</button><button data-act="key" data-k="2">2</button><button data-act="key" data-k="3">3</button>';
+  h += '<button data-act="key" data-k="0">0</button><button data-act="key" data-k=".">.</button><button data-act="key" data-k="00">00</button>';
+  h += '</div>';
+  if (e.id) h += '<button class="btn danger block" data-act="delrec" data-id="'+e.id+'" style="margin-top:10px">删除这一笔</button>';
+  return h;
+}
+function syncEntryInputs(){
+  if (!modal || modal.type!=="entry") return;
+  var d = document.getElementById("edate"); if (d && d.value) modal.e.date = d.value;
+  var n = document.getElementById("enote"); if (n) modal.e.note = n.value;
+}
+function openEntry(rec){
+  var e;
+  if (rec) e = {id:rec.id, type:rec.type, amtStr:String(rec.amount), category:rec.category, date:rec.date, note:rec.note||"", account:rec.account||"微信"};
+  else {
+    var t = todayStr();
+    var d = ym(t)===state.month ? t : state.month + "-01";
+    e = {id:null, type:"expense", amtStr:"", category:"餐饮买菜", date:d, note:"", account:"微信"};
+  }
+  modal = {type:"entry", e:e};
+  renderModal();
+}
+function planSheet(){
+  var f = modal.f;
+  var h = '<div class="row"><h2>'+(f.id?"修改":"添加")+'</h2><button class="iconbtn" data-act="closemodal">✕</button></div>';
+  h += '<div class="seg">'+[["installment","分期"],["once","一次性欠款"],["card","信用卡（暂不分期）"]].map(function(t){ return '<button data-act="pkind" data-k="'+t[0]+'" class="'+(f.kind===t[0]?"on":"")+'">'+t[1]+'</button>'; }).join("")+'</div>';
+  h += '<div class="field"><label>名称</label><input id="pname" value="'+esc(f.name)+'" placeholder="比如：某某分期"></div>';
+  if (f.kind==="card"){
+    h += '<div class="field"><label>现在还欠多少（元）</label><input id="pbalance" type="number" inputmode="decimal" value="'+esc(f.balance)+'"></div>';
+  } else if (f.kind==="once"){
+    h += '<div class="two"><div class="field"><label>哪天要还</label><input id="pdate" type="date" value="'+esc(f.date)+'"></div><div class="field"><label>要还多少（元）</label><input id="pamount" type="number" inputmode="decimal" value="'+esc(f.amount)+'"></div></div>';
+  } else {
+    h += '<div class="two"><div class="field"><label>从哪个月开始</label><input id="pstart" type="month" value="'+esc(f.start)+'"></div><div class="field"><label>每月几号还</label><input id="pday" type="number" inputmode="numeric" min="1" max="31" value="'+esc(f.day)+'"></div></div>';
+    h += '<div class="two"><div class="field"><label>一共几期</label><input id="pn" type="number" inputmode="numeric" min="1" max="360" value="'+esc(f.n)+'"></div><div class="field"><label>每期多少（元）</label><input id="pamount" type="number" inputmode="decimal" value="'+esc(f.amount)+'"></div></div>';
+    h += '<div class="field"><label>有的期金额不一样？一行写一期（可不填）</label><textarea id="pcustom" rows="3" placeholder="例如：&#10;1=6569&#10;9=3952.18">'+esc(f.custom)+'</textarea><div class="muted" style="margin:4px">写法：第几期=金额</div></div>';
+  }
+  h += '<div class="field"><label>备注（可不填）</label><input id="pnote" value="'+esc(f.note||"")+'"></div>';
+  if (f.id && f.kind!=="card") h += '<p class="note">改了期数或金额后，已经点过“已还”的期会尽量保留。</p>';
+  h += '<button class="btn block" data-act="saveplan">保存</button>';
+  return h;
+}
+function syncPlanInputs(){
+  if (!modal || modal.type!=="plan") return;
+  var f = modal.f;
+  function v(id){ var el=document.getElementById(id); return el ? el.value : undefined; }
+  var x;
+  if ((x=v("pname"))!==undefined) f.name = x;
+  if ((x=v("pbalance"))!==undefined) f.balance = x;
+  if ((x=v("pdate"))!==undefined) f.date = x;
+  if ((x=v("pamount"))!==undefined) f.amount = x;
+  if ((x=v("pstart"))!==undefined) f.start = x;
+  if ((x=v("pday"))!==undefined) f.day = x;
+  if ((x=v("pn"))!==undefined) f.n = x;
+  if ((x=v("pcustom"))!==undefined) f.custom = x;
+  if ((x=v("pnote"))!==undefined) f.note = x;
+}
+function paySheet(){
+  var info = payTarget(modal.kind, modal.id, modal.idx, modal.month);
+  var word = info.fixed ? "已支付" : "已还款";
+  var h = '<div class="row"><h2>确认'+word+'</h2><button class="iconbtn" data-act="closemodal">✕</button></div>';
+  h += '<div class="card" style="margin-top:10px"><div class="name">'+esc(info.name)+'</div><div class="muted">'+esc(info.label)+' · '+esc(info.date)+'</div>'+
+    '<div class="row" style="margin-top:8px"><span>这一期要'+(info.fixed?"付":"还")+'</span><b>'+money(info.amount)+'</b></div>'+
+    (info.paidAmount>0 ? '<div class="row"><span>之前已经'+(info.fixed?"付":"还")+'</span><b>'+money(info.paidAmount)+'</b></div>' : '')+
+    '<div class="row"><span>还差</span><b style="color:var(--pri)">'+money(info.short)+'</b></div></div>';
+  h += '<div class="field"><label>'+word+'额（可以改，只还了一部分就填实际还的数）</label><input id="payamt" type="number" inputmode="decimal" value="'+esc(modal.amount)+'"></div>';
+  h += '<div class="field"><label>'+(info.fixed?"付款":"还款")+'日期</label><input id="paydate" type="date" value="'+esc(modal.date)+'"></div>';
+  h += '<div class="two"><button class="btn ghost" data-act="closemodal">取消</button><button class="btn" data-act="confirmpay">确认'+word+'</button></div>';
+  return h;
+}
+function fixedSheet(){
+  var f = fixedById(modal.id);
+  var h = '<div class="row"><h2>修改固定开销</h2><button class="iconbtn" data-act="closemodal">✕</button></div>';
+  h += '<div class="field"><label>名称</label><input id="fname" value="'+esc(f.name)+'"></div>';
+  h += '<div class="two"><div class="field"><label>每月多少（元）</label><input id="famount" type="number" inputmode="decimal" value="'+esc(f.amount)+'"></div><div class="field"><label>每月几号</label><input id="fday" type="number" min="1" max="31" value="'+esc(f.day)+'"></div></div>';
+  h += '<div class="two"><div class="field"><label>从哪个月开始</label><input id="fstart" type="month" value="'+esc(f.start)+'"></div><div class="field"><label>到哪个月结束</label><input id="fend" type="month" value="'+esc(f.end)+'"></div></div>';
+  h += '<button class="btn block" data-act="savefixed">保存</button>';
+  return h;
+}
+function cardPaySheet(){
+  var p = planById(modal.id);
+  var h = '<div class="row"><h2>'+esc(p.name)+' 还款</h2><button class="iconbtn" data-act="closemodal">✕</button></div>';
+  h += '<p class="note">现在还欠 '+money(p.balance)+'。填这次还了多少，会记一笔“还款”支出，欠的钱也会减少。</p>';
+  h += '<div class="field"><label>这次还了多少（元）</label><input id="cpamt" type="number" inputmode="decimal"></div>';
+  h += '<div class="field"><label>日期</label><input id="cpdate" type="date" value="'+todayStr()+'"></div>';
+  h += '<button class="btn block" data-act="savecardpay">保存</button>';
+  return h;
+}
+
+/* ---------- 备份 ---------- */
+function backupJSON(){ return compactBackup(data); }
+function compactBackup(d){
+  var L = ["记账本备份1"];
+  L.push("S|" + ((d.salary && d.salary.amount) || 0));
+  var kc = {installment:"i", once:"o", card:"c"};
+  (d.plans||[]).forEach(function(p){
+    var ps = (p.periods||[]).map(function(x){
+      var t = x.date.slice(2) + ":" + x.amount;
+      var pa = typeof x.paidAmount === "number" ? x.paidAmount : (x.paid ? x.amount : 0);
+      if (pa > 0) t += "+" + pa + (x.recIds && x.recIds.length ? "@" + x.recIds.join("~") : "");
+      return t;
+    }).join(",");
+    L.push(["P", p.id, p.name, kc[p.kind] || "i", p.kind==="card" ? (p.balance||0) : "", p.note || "", ps].join("|"));
+  });
+  (d.fixed||[]).forEach(function(f){
+    var pays = Object.keys(f.pays||{}).map(function(m){ return m + ":" + f.pays[m].paidAmount + (f.pays[m].recIds && f.pays[m].recIds.length ? "@" + f.pays[m].recIds.join("~") : ""); }).join(",");
+    L.push(["F", f.id, f.name, f.amount, f.day, f.start, f.end, f.category, pays].join("|"));
+  });
+  (d.records||[]).forEach(function(r){
+    L.push(["R", r.id, r.type==="income" ? "i" : "e", r.amount, r.category, r.date, r.account || "", r.note || "",
+      r.planId || "", (r.periodIdx==null ? "" : r.periodIdx), r.cardPay ? 1 : "", r.fixedId || "", r.fixedMonth || ""].join("|"));
+  });
+  return L.join("\n");
+}
+function parseCompact(text){
+  var lines = text.replace(/\r/g, "").split("\n").map(function(x){ return x.trim(); }).filter(Boolean);
+  if (!lines.length || lines[0].indexOf("记账本备份1") !== 0) throw new Error("bad");
+  var d = seed();
+  d.plans = []; d.fixed = []; d.records = [];
+  var kk = {i:"installment", o:"once", c:"card"};
+  for (var i=1;i<lines.length;i++){
+    var a = lines[i].split("|");
+    if (a[0]==="S"){ d.salary = {amount: Number(a[1])||0, day:0}; }
+    else if (a[0]==="P"){
+      var kind = kk[a[3]] || "installment";
+      var periods = [];
+      if (a[6]) a[6].split(",").forEach(function(t){
+        var m = t.match(/^(\d\d-\d\d-\d\d):([\d.]+)(?:\+([\d.]+)(?:@([^,]*))?)?$/);
+        if (!m) throw new Error("bad period");
+        var pa = m[3] ? Number(m[3]) : 0;
+        periods.push({date:"20"+m[1], amount:Number(m[2]), paidAmount:pa, paid: pa>0 && Number(m[2]) - pa <= 0.001, recId:null, recIds: m[4] ? m[4].split("~") : []});
+      });
+      d.plans.push({id:a[1], name:a[2], kind:kind, periods:periods, balance: kind==="card" ? (Number(a[4])||0) : 0, note:a[5]||""});
+    }
+    else if (a[0]==="F"){
+      var pays = {};
+      if (a[8]) a[8].split(",").forEach(function(t){
+        var m = t.match(/^(\d{4}-\d\d):([\d.]+)(?:@(.*))?$/);
+        if (m) pays[m[1]] = {paidAmount:Number(m[2]), recIds: m[3] ? m[3].split("~") : []};
+      });
+      d.fixed.push({id:a[1], name:a[2], amount:Number(a[3]), day:Number(a[4]), start:a[5], end:a[6], category:a[7], paid:{}, pays:pays});
+    }
+    else if (a[0]==="R"){
+      var r = {id:a[1], type: a[2]==="i" ? "income" : "expense", amount:Number(a[3]), category:a[4], date:a[5], account:a[6]||"", note:a[7]||""};
+      if (a[8]) r.planId = a[8];
+      if (a[9] !== "" && a[9] != null) r.periodIdx = Number(a[9]);
+      if (a[10]) r.cardPay = true;
+      if (a[11]) { r.fixedId = a[11]; r.fixedMonth = a[12]; }
+      d.records.push(r);
+    }
+  }
+  return d;
+}
+function doExport(){
+  var text = backupJSON();
+  var name = "记账本备份-"+todayStr()+".json";
+  try {
+    var blob = new Blob([text], {type:"application/json"});
+    var file = null;
+    try { file = new File([blob], name, {type:"application/json"}); } catch(e){}
+    if (file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+      navigator.share({files:[file], title:name}).catch(function(){});
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+    toast("已导出，如果没有下载，请用下面的备份文字");
+  } catch(e){ toast("下载不行，请用备份文字"); }
+  showExportText();
+}
+function showExportText(){
+  var el = document.getElementById("exportarea");
+  if (!el) return;
+  el.innerHTML = '<p class="note">长按下面的文字，全选，复制，存到备忘录里。</p><textarea class="backup" id="exporttext" readonly>'+esc(backupJSON())+'</textarea>';
+}
+function applyImport(text){
+  try {
+    text = String(text||"").trim();
+    var d;
+    if (text.indexOf("记账本备份1") === 0) d = parseCompact(text);
+    else {
+      var obj = JSON.parse(text);
+      d = obj && obj.data ? obj.data : obj;
+    }
+    if (!validData(d)) throw new Error("bad");
+    modal = {type:"confirm", title:"恢复备份？", text:"现在的记录会被备份里的内容替换。", ok:"恢复", action:"import", payload:d};
+    renderModal();
+  } catch(e){ toast("这不是记账本的备份，请检查"); }
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", function(ev){
+  var t = ev.target;
+  var stop = t.closest && t.closest("[data-stop]");
+  var el = t.closest ? t.closest("[data-act]") : null;
+  if (!el) return;
+  var act = el.getAttribute("data-act");
+  if (act==="closemodal" && stop && el.classList.contains("overlay")) return;
+  if (act==="closemodal"){ if (modal && modal.type==="entry") syncEntryInputs(); modal=null; renderModal(); return; }
+  if (act==="tab"){
+    var tab = el.getAttribute("data-tab");
+    if (tab==="add"){ openEntry(null); return; }
+    state.tab = tab; if (tab==="plans") state.planId=null;
+    window.scrollTo(0,0); render(); return;
+  }
+  if (act==="month"){ state.month = addMonth(state.month, Number(el.getAttribute("data-d"))); render(); return; }
+  if (act==="paid"){ openPay(el.getAttribute("data-kind"), el.getAttribute("data-id"), Number(el.getAttribute("data-idx")), el.getAttribute("data-month") || state.month); return; }
+  if (act==="confirmpay"){
+    var pa = document.getElementById("payamt"); if (pa) modal.amount = pa.value;
+    var pd = document.getElementById("paydate"); if (pd && pd.value) modal.date = pd.value;
+    confirmPay(); return;
+  }
+  if (act==="undo"){ undoPaid(el.getAttribute("data-kind"), el.getAttribute("data-id"), Number(el.getAttribute("data-idx")), el.getAttribute("data-month")); return; }
+  if (act==="salary"){
+    var m = state.month;
+    modal = {type:"entry", e:{id:null, type:"income", amtStr:String(data.salary.amount), category:"工资", date:(ym(todayStr())===m?todayStr():m+"-01"), note:"工资", account:"银行卡"}};
+    renderModal(); return;
+  }
+  if (act==="editrec"){
+    var id = el.getAttribute("data-id");
+    var r = null; data.records.forEach(function(x){ if(x.id===id) r=x; });
+    if (r) openEntry(r);
+    return;
+  }
+  if (act==="etype"){ syncEntryInputs(); modal.e.type = el.getAttribute("data-t"); var list = data.cats[modal.e.type]; if (list.indexOf(modal.e.category)<0) modal.e.category = list[0]; renderModal(); return; }
+  if (act==="ecat"){ syncEntryInputs(); modal.e.category = el.getAttribute("data-c"); renderModal(); return; }
+  if (act==="eacct"){ syncEntryInputs(); modal.e.account = el.getAttribute("data-a"); renderModal(); return; }
+  if (act==="key"){
+    var k = el.getAttribute("data-k");
+    var s = modal.e.amtStr || "";
+    if (k==="del") s = s.slice(0,-1);
+    else if (k==="."){ if (s.indexOf(".")<0) s = (s===""?"0":"") + "."; }
+    else {
+      if (s==="0" && k!=="00") s = "";
+      var next = s + k;
+      var dot = next.indexOf(".");
+      if (dot>=0 && next.length - dot - 1 > 2) return;
+      if (next.replace(".","").length > 10) return;
+      s = next;
+    }
+    modal.e.amtStr = s;
+    var show = document.getElementById("amtshow"); if (show) show.textContent = s || "0";
+    return;
+  }
+  if (act==="esave"){
+    syncEntryInputs();
+    var e = modal.e;
+    var amt = round2(parseFloat(e.amtStr));
+    if (!(amt > 0)){ toast("请先输入金额"); return; }
+    if (!e.date){ toast("请选日期"); return; }
+    if (e.id){
+      data.records.forEach(function(r){
+        if (r.id===e.id){
+          if (r.cardPay && r.planId){ var p = planById(r.planId); if (p) p.balance = round2((p.balance||0) + r.amount - amt); }
+          if (!r.cardPay && r.planId != null && r.periodIdx != null){
+            var lp = planById(r.planId);
+            if (lp && lp.periods[r.periodIdx] && (lp.periods[r.periodIdx].recIds||[]).indexOf(r.id) >= 0){
+              var lper = lp.periods[r.periodIdx];
+              lper.paidAmount = round2(Math.max(0, paidOf(lper) - r.amount + amt));
+              lper.paid = settled(lper) && lper.paidAmount > 0;
+            }
+          }
+          if (r.fixedId){
+            var lf = fixedById(r.fixedId);
+            if (lf && lf.pays && lf.pays[r.fixedMonth] && lf.pays[r.fixedMonth].recIds.indexOf(r.id) >= 0){
+              lf.pays[r.fixedMonth].paidAmount = round2(Math.max(0, lf.pays[r.fixedMonth].paidAmount - r.amount + amt));
+            }
+          }
+          r.type=e.type; r.amount=amt; r.category=e.category; r.date=e.date; r.note=e.note; r.account=e.account;
+        }
+      });
+      toast("已保存修改");
+    } else {
+      data.records.push({id:uid(), type:e.type, amount:amt, category:e.category, date:e.date, note:e.note, account:e.account});
+      toast("记好了");
+    }
+    if (ym(e.date) !== state.month) state.month = ym(e.date);
+    modal = null; save(); render(); return;
+  }
+  if (act==="delrec"){
+    var rid = el.getAttribute("data-id");
+    modal = {type:"confirm", title:"删除这一笔？", text:"删除后不能恢复。如果这是点“已还”记下的，那一期会变回没还。", ok:"删除", action:"delrec", payload:rid};
+    renderModal(); return;
+  }
+  if (act==="openplan"){ state.planId = el.getAttribute("data-id"); window.scrollTo(0,0); render(); return; }
+  if (act==="backplans"){ state.planId=null; render(); return; }
+  if (act==="newplan"){
+    modal = {type:"plan", f:{id:null, kind:"installment", name:"", start:state.month, day:10, n:12, amount:"", custom:"", date:state.month+"-10", balance:"", note:""}};
+    renderModal(); return;
+  }
+  if (act==="editplan"){
+    var p = planById(el.getAttribute("data-id"));
+    var f = {id:p.id, kind:p.kind, name:p.name, note:p.note||"", balance:p.balance||"", custom:""};
+    if (p.kind==="once"){ f.date = p.periods[0] ? p.periods[0].date : todayStr(); f.amount = p.periods[0] ? p.periods[0].amount : ""; }
+    else if (p.kind==="installment"){
+      f.start = p.periods.length ? ym(p.periods[0].date) : state.month;
+      f.day = p.periods.length ? dayOf(p.periods[0].date) : 10;
+      f.n = p.periods.length;
+      var counts = {}; var best=null, bestC=0;
+      p.periods.forEach(function(x){ counts[x.amount]=(counts[x.amount]||0)+1; if (counts[x.amount]>bestC){bestC=counts[x.amount]; best=x.amount;} });
+      f.amount = best;
+      f.custom = p.periods.map(function(x,i){ return x.amount!==best ? (i+1)+"="+x.amount : null; }).filter(Boolean).join("\n");
+    }
+    modal = {type:"plan", f:f}; renderModal(); return;
+  }
+  if (act==="pkind"){ syncPlanInputs(); modal.f.kind = el.getAttribute("data-k"); renderModal(); return; }
+  if (act==="saveplan"){ savePlan(); return; }
+  if (act==="delplan"){
+    var pid = el.getAttribute("data-id");
+    modal = {type:"confirm", title:"删除这笔？", text:"这笔分期和它的每一期都会删掉。已经记下的还款记录会留在账单里。", ok:"删除", action:"delplan", payload:pid};
+    renderModal(); return;
+  }
+  if (act==="cardpay"){ modal = {type:"cardpay", id:el.getAttribute("data-id")}; renderModal(); return; }
+  if (act==="savecardpay"){
+    var p2 = planById(modal.id);
+    var a = round2(parseFloat(document.getElementById("cpamt").value));
+    var dt = document.getElementById("cpdate").value || todayStr();
+    if (!(a>0)){ toast("请输入金额"); return; }
+    p2.balance = round2(Math.max(0, (p2.balance||0) - a));
+    data.records.push({id:uid(), type:"expense", amount:a, category:"还款", date:dt, note:p2.name+"还款", account:"银行卡", planId:p2.id, cardPay:true});
+    modal=null; save(); toast("已记下还款"); render(); return;
+  }
+  if (act==="editfixed"){ modal = {type:"fixed", id:el.getAttribute("data-id")}; renderModal(); return; }
+  if (act==="savefixed"){
+    var fx = fixedById(modal.id);
+    var nm = document.getElementById("fname").value.trim();
+    var am = round2(parseFloat(document.getElementById("famount").value));
+    var dy = parseInt(document.getElementById("fday").value,10);
+    var st = document.getElementById("fstart").value, en = document.getElementById("fend").value;
+    if (!nm || !(am>=0) || !(dy>=1 && dy<=31) || !st || !en || en<st){ toast("请检查填写的内容"); return; }
+    fx.name=nm; fx.amount=am; fx.day=dy; fx.start=st; fx.end=en;
+    modal=null; save(); toast("已保存"); render(); return;
+  }
+  if (act==="confirmok"){
+    var md = modal; modal = null;
+    if (md.action==="delrec"){ deleteRecord(md.payload); }
+    else if (md.action==="delplan"){
+      var dp = planById(md.payload);
+      if (dp){
+        var ids = {};
+        dp.periods.forEach(function(x){ if (x.recId) ids[x.recId]=1; });
+        data.records.forEach(function(r){ if (r.planId===dp.id){ delete r.planId; delete r.periodIdx; } });
+        data.plans = data.plans.filter(function(x){ return x.id!==dp.id; });
+      }
+      state.planId=null; toast("已删除");
+    }
+    else if (md.action==="import"){ data = normalize(md.payload); if (!data.cats) data.cats = seed().cats; if (!data.accounts) data.accounts = seed().accounts; if (!data.salary) data.salary = {amount:0}; toast("恢复好了"); }
+    else if (md.action==="reset"){ data = seed(); state.planId=null; toast("已恢复初始"); }
+    save(); render(); return;
+  }
+  if (act==="export"){ doExport(); return; }
+  if (act==="exporttext"){ showExportText(); return; }
+  if (act==="importtext"){ var tx = document.getElementById("importtext").value.trim(); if (!tx){ toast("请先贴入备份文字"); return; } applyImport(tx); return; }
+  if (act==="savesalary"){ var sv = round2(parseFloat(document.getElementById("salaryamt").value)); if (!(sv>=0)){ toast("请输入工资"); return; } data.salary.amount = sv; save(); toast("已保存"); return; }
+  if (act==="reset"){ modal = {type:"confirm", title:"清空并恢复初始？", text:"所有记账和分期都会删掉，回到空白。建议先导出备份。", ok:"清空", action:"reset"}; renderModal(); return; }
+});
+document.addEventListener("change", function(ev){
+  if (ev.target && ev.target.id==="importfile"){
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){ applyImport(String(reader.result)); };
+    reader.onerror = function(){ toast("文件读不出来"); };
+    reader.readAsText(file);
+  }
+});
+
+function savePlan(){
+  syncPlanInputs();
+  var f = modal.f;
+  var name = (f.name||"").trim();
+  if (!name){ toast("请写名称"); return; }
+  var old = f.id ? planById(f.id) : null;
+  var periods = [];
+  if (f.kind==="card"){
+    var bal = round2(parseFloat(f.balance));
+    if (!(bal>=0)){ toast("请填写欠多少"); return; }
+    if (old){ old.name=name; old.kind="card"; old.balance=bal; old.note=f.note; old.periods=[]; }
+    else data.plans.push({id:uid(), name:name, kind:"card", periods:[], balance:bal, note:f.note||""});
+  } else if (f.kind==="once"){
+    var amt = round2(parseFloat(f.amount));
+    if (!f.date || !(amt>0)){ toast("请填写日期和金额"); return; }
+    periods = [{date:f.date, amount:amt, paid:false, recId:null}];
+  } else {
+    var n = parseInt(f.n,10), day = parseInt(f.day,10), per = round2(parseFloat(f.amount));
+    if (!f.start || !(n>=1 && n<=360) || !(day>=1 && day<=31) || !(per>0)){ toast("请检查开始月份、几号、期数和金额"); return; }
+    var amounts = rep(n, per);
+    var lines = (f.custom||"").split(/\n/);
+    for (var i=0;i<lines.length;i++){
+      var ln = lines[i].trim().replace(/＝/g,"=").replace(/，/g,"");
+      if (!ln) continue;
+      var mm = ln.match(/^(\d+)\s*=\s*([\d.]+)$/);
+      if (!mm){ toast("看不懂这一行："+lines[i]); return; }
+      var k = parseInt(mm[1],10);
+      if (k<1 || k>n){ toast("第 "+k+" 期超出了期数"); return; }
+      amounts[k-1] = round2(parseFloat(mm[2]));
+    }
+    periods = mkPeriods(+f.start.slice(0,4), +f.start.slice(5,7), day, amounts);
+  }
+  if (f.kind!=="card"){
+    if (old){
+      // keep paid status by index
+      periods.forEach(function(x,i){ if (old.periods[i] && paidOf(old.periods[i]) > 0){ x.paidAmount = paidOf(old.periods[i]); x.recIds = old.periods[i].recIds || []; x.recId = old.periods[i].recId; x.paid = settled(x); } });
+      old.periods.forEach(function(x,i){ if (!periods[i]){ var ids = x.recIds || []; data.records.forEach(function(r){ if (ids.indexOf(r.id)>=0){ delete r.planId; delete r.periodIdx; } }); } });
+      old.name=name; old.kind=f.kind; old.periods=periods; old.note=f.note||""; old.balance=0;
+    } else {
+      var np = {id:uid(), name:name, kind:f.kind, periods:periods, balance:0, note:f.note||""};
+      data.plans.push(np);
+    }
+  }
+  modal=null; save(); toast("已保存");
+  if (state.tab!=="plans") state.tab="plans";
+  render();
+}
+
+render();
+window.__ledger = { get data(){ return data; }, totalDebt: totalDebt, debtNoCard: debtNoCard };
+})();
+</script>
+</body>
+</html>
